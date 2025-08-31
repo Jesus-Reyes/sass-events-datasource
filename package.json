@@ -23,7 +23,9 @@
     "seed:incidencias:clear": "ts-node src/scripts/clear-incidencias.ts",
     "seed:metrics": "ts-node src/scripts/seed-metrics.ts",
     "seed:metrics:clear": "ts-node src/scripts/clear-metrics.ts",
-    "seed:all": "npm run seed:incidencias && npm run seed:metrics"
+    "seed:baseline": "ts-node src/scripts/seed-baseline.ts",
+    "seed:baseline:clear": "ts-node src/scripts/clear-baseline.ts",
+    "seed:all": "npm run seed:incidencias && npm run seed:metrics && npm run seed:baseline"
   },
   "dependencies": {
     "@faker-js/faker": "^9.9.0",

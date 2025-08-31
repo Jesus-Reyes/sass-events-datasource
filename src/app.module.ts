@@ -5,6 +5,7 @@ import { envs } from './environment/environment.dev';
 import { IncidenciasModule } from './api/incidencias/incidencias.module';
 
 import { MetricsModule } from './api/metrics/metrics.module';
+import { BaselineModule } from './api/baseline/baseline.module';
 
 
 @Module({
@@ -28,6 +29,8 @@ import { MetricsModule } from './api/metrics/metrics.module';
     
 
     MetricsModule,
+
+    BaselineModule,
 
 
   ],
