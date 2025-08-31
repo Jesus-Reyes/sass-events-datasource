@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "SASS Eventos - API",
+    "name": "SASS Eventos Datasources - API",
     "description": "Colección de Postman para probar las APIs de Incidencias y Métricas",
     "version": "2.0.0",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"

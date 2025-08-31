@@ -161,21 +161,69 @@ export class MetricsService {
       throw new NotFoundException(`No se encontraron métricas para la incidencia ${incidenciaId}`);
     }
 
-    // Agrupar datos para el frontend
+    // Si hay menos métricas que intervalos solicitados, devolver todas
+    if (metrics.length <= intervalos) {
+      return {
+        incidencia: metrics[0].incidencia,
+        timeSeries: metrics.map(metric => ({
+          timestamp: metric.timestamp,
+          transaccionesExitosas: parseFloat(metric.transaccionesExitosas.toString()),
+          transaccionesConError: parseFloat(metric.transaccionesConError.toString()),
+          transaccionesTotal: parseFloat(metric.transaccionesTotal.toString()),
+          tiempoRespuestaPromedio: parseFloat(metric.tiempoRespuestaPromedio.toString()),
+          porcentajeExito: parseFloat(metric.porcentajeExito.toString()),
+          porcentajeError: parseFloat(metric.porcentajeError.toString()),
+        })),
+        resumen: {
+          duracionTotal: metrics[0].incidencia.impactoFin.getTime() - metrics[0].incidencia.impactoInicio.getTime(),
+          puntosDeMetricas: metrics.length,
+          transaccionesPorHora: metrics.reduce((acc, m) => acc + parseFloat(m.transaccionesTotal.toString()), 0) / (metrics.length / 60),
+          tiempoRespuestaPromedio: metrics.reduce((acc, m) => acc + parseFloat(m.tiempoRespuestaPromedio.toString()), 0) / metrics.length,
+        }
+      };
+    }
+
+    // Agrupar métricas en el número de intervalos especificado
+    const groupSize = Math.ceil(metrics.length / intervalos);
+    const groupedMetrics: Array<{
+      timestamp: Date;
+      transaccionesExitosas: number;
+      transaccionesConError: number;
+      transaccionesTotal: number;
+      tiempoRespuestaPromedio: number;
+      porcentajeExito: number;
+      porcentajeError: number;
+    }> = [];
+
+    for (let i = 0; i < intervalos; i++) {
+      const startIndex = i * groupSize;
+      const endIndex = Math.min((i + 1) * groupSize, metrics.length);
+      const group = metrics.slice(startIndex, endIndex);
+
+      if (group.length === 0) break;
+
+      // Calcular promedios para el grupo
+      const avgMetric = {
+        timestamp: group[Math.floor(group.length / 2)].timestamp, // Timestamp del medio del grupo
+        transaccionesExitosas: group.reduce((acc, m) => acc + parseFloat(m.transaccionesExitosas.toString()), 0) / group.length,
+        transaccionesConError: group.reduce((acc, m) => acc + parseFloat(m.transaccionesConError.toString()), 0) / group.length,
+        transaccionesTotal: group.reduce((acc, m) => acc + parseFloat(m.transaccionesTotal.toString()), 0) / group.length,
+        tiempoRespuestaPromedio: group.reduce((acc, m) => acc + parseFloat(m.tiempoRespuestaPromedio.toString()), 0) / group.length,
+        porcentajeExito: group.reduce((acc, m) => acc + parseFloat(m.porcentajeExito.toString()), 0) / group.length,
+        porcentajeError: group.reduce((acc, m) => acc + parseFloat(m.porcentajeError.toString()), 0) / group.length,
+      };
+
+      groupedMetrics.push(avgMetric);
+    }
+
     return {
       incidencia: metrics[0].incidencia,
-      timeSeries: metrics.map(metric => ({
-        timestamp: metric.timestamp,
-        transaccionesExitosas: parseFloat(metric.transaccionesExitosas.toString()),
-        transaccionesConError: parseFloat(metric.transaccionesConError.toString()),
-        transaccionesTotal: parseFloat(metric.transaccionesTotal.toString()),
-        tiempoRespuestaPromedio: parseFloat(metric.tiempoRespuestaPromedio.toString()),
-        porcentajeExito: parseFloat(metric.porcentajeExito.toString()),
-        porcentajeError: parseFloat(metric.porcentajeError.toString()),
-      })),
+      timeSeries: groupedMetrics,
       resumen: {
         duracionTotal: metrics[0].incidencia.impactoFin.getTime() - metrics[0].incidencia.impactoInicio.getTime(),
-        puntosDeMetricas: metrics.length,
+        puntosDeMetricas: groupedMetrics.length,
+        intervalosOriginales: metrics.length,
+        intervalosAgrupados: groupedMetrics.length,
         transaccionesPorHora: metrics.reduce((acc, m) => acc + parseFloat(m.transaccionesTotal.toString()), 0) / (metrics.length / 60),
         tiempoRespuestaPromedio: metrics.reduce((acc, m) => acc + parseFloat(m.tiempoRespuestaPromedio.toString()), 0) / metrics.length,
       }
