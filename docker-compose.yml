@@ -5,14 +5,14 @@ services:
   #   build: .
   #   container_name: nest-api
   #   ports:
-  #     - "3000:3000"
+  #     - "4000:4000"
   #   environment:
   #     - DB_HOST=${DB_HOST}
   #     - DB_PORT=5432
   #     - DB_USER=${DB_USER}
   #     - DB_PASSWORD=${DB_PASSWORD}
   #     - DB_NAME=${DB_NAME}
-  #     - PORT=3000
+  #     - PORT=4000
   #   depends_on:
   #     - db
 
