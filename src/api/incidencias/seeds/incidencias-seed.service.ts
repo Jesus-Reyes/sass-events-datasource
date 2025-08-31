@@ -114,9 +114,9 @@ export class IncidenciaSeed {
         descripcion: this.generateDescripcion(tipoIncidencia, sistema, canal.nombre),
         severidadExterna: faker.helpers.arrayElement(this.severidades),
         canalCfsId: canal.id,
-        canalCfsNombre: canal.nombre,
+        
         buId: bu.id,
-        buNombre: bu.nombre,
+        
         impactoInicio,
         impactoFin,
         fuenteSistema: sistema,

@@ -18,9 +18,9 @@ export class IncidenciasService {
 			descripcion: createIncidenciaDto.descripcion,
 			severidadExterna: createIncidenciaDto.severidadExterna,
 			canalCfsId: createIncidenciaDto.canal.cfsId,
-			canalCfsNombre: createIncidenciaDto.canal.cfsNombre,
+			
 			buId: createIncidenciaDto.bu.buId,
-			buNombre: createIncidenciaDto.bu.buNombre,
+			
 			impactoInicio: new Date(createIncidenciaDto.impacto.inicioImpacto),
 			impactoFin: new Date(createIncidenciaDto.impacto.finImpacto),
 			fuenteSistema: createIncidenciaDto.fuente.sistema,

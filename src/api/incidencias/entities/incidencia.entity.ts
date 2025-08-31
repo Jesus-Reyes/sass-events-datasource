@@ -22,15 +22,12 @@ export class Incidencia {
   @Column()
   canalCfsId: number;
 
-  @Column()
-  canalCfsNombre: string;
+
 
   // Bu
   @Column()
   buId: number;
 
-  @Column()
-  buNombre: string;
 
   // Impacto
   @Column('timestamp')
