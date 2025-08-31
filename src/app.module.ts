@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { envs } from './environment/environment.dev';
 import { IncidenciasModule } from './api/incidencias/incidencias.module';
 import { TransactionIncidenciasModule } from './api/transaction-incidencias/transaction-incidencias.module';
+import { MetricsModule } from './api/metrics/metrics.module';
 
 
 @Module({
@@ -25,6 +26,8 @@ import { TransactionIncidenciasModule } from './api/transaction-incidencias/tran
     IncidenciasModule,
 
     TransactionIncidenciasModule,
+
+    MetricsModule,
 
 
   ],

@@ -12,7 +12,7 @@ async function bootstrap() {
 
   try {
     // Obtener cantidad desde argumentos de línea de comandos
-    const count = parseInt(process.argv[2]) || 500;
+    const count = parseInt(process.argv[2]) || 3000;
     
     console.log(`📦 Generando ${count} incidencias...`);
     await incidenciaSeed.run(count);
