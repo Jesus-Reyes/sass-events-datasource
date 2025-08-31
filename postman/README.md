@@ -1,13 +1,58 @@
-# Colección Postman - API de Incidencias
+# 📡 Colección de Postman - SASS Eventos API
 
-Esta carpeta contiene los archivos de Postman para probar la API de Incidencias del sistema SASS Eventos.
+Esta colección de Postman contiene todos los endpoints para probar las APIs de **Incidencias** y **Métricas** del sistema SASS Eventos.
 
-## Archivos incluidos:
+## 🚀 Configuración Inicial
 
-### 1. `Incidencias-API.postman_collection.json`
-Colección principal con todos los endpoints disponibles:
+### Variables de Entorno
+La colección incluye las siguientes variables pre-configuradas:
 
-- **POST /incidencias** - Crear nueva incidencia
+- `baseUrl`: `http://localhost:4000/api` - URL base del servidor
+- `incidenciaId`: ID de ejemplo para testing de métricas
+- `metricId`: ID de métrica para operaciones específicas
+
+### Importar la Colección
+1. Abrir Postman
+2. Click en "Import"
+3. Seleccionar el archivo `Incidencias-API.postman_collection.json`
+4. Importar también el archivo de environment `Development.postman_environment.json`
+
+## 📁 Estructura de la Colección
+
+### 1. 📋 Incidencias
+Carpeta con todos los endpoints relacionados con la gestión de incidencias:
+
+- **Crear Incidencia**: `POST /incidencias`
+- **Obtener Todas las Incidencias**: `GET /incidencias`
+- **Obtener Incidencias con Paginación**: `GET /incidencias?page=1&limit=10`
+- **Crear Incidencia - Ejemplo 2**: Otro ejemplo de creación
+- **Paginación - Segunda Página**: Ejemplo de navegación
+
+### 2. 📊 Métricas
+Carpeta con todos los endpoints de la API de métricas transaccionales:
+
+#### Consultas Básicas
+- **Obtener Todas las Métricas**: `GET /metrics` con filtros opcionales
+- **Obtener Estadísticas Globales**: `GET /metrics/stats`
+- **Obtener Métrica por ID**: `GET /metrics/{id}`
+
+#### Simulación y Series de Tiempo
+- **Simular Métricas para Incidencia**: `POST /metrics/simulate/{incidenciaId}`
+- **Obtener Serie de Tiempo**: `GET /metrics/time-series/{incidenciaId}`
+
+#### Gestión Manual
+- **Crear Métrica Manual**: `POST /metrics`
+- **Actualizar Métrica**: `PATCH /metrics/{id}`
+- **Eliminar Métrica**: `DELETE /metrics/{id}`
+- **Limpiar Métricas de Incidencia**: `DELETE /metrics/incidencia/{incidenciaId}`
+
+### 3. 🔄 Flujo Completo - Ejemplo
+Secuencia automatizada que demuestra el flujo completo:
+
+1. **Obtener Primera Incidencia** - Extrae automáticamente el ID
+2. **Generar Métricas para la Incidencia** - Usa el ID extraído
+3. **Consultar Serie de Tiempo** - Visualiza las métricas generadas
+4. **Ver Estadísticas Globales** - Resumen del sistema
 - **GET /incidencias** - Obtener todas las incidencias
 - **GET /incidencias?page=1&limit=10** - Obtener incidencias con paginación
 

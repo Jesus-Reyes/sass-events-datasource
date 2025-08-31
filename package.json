@@ -20,7 +20,10 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     
     "seed:incidencias": "ts-node src/scripts/seed-incidencias.ts",
-    "seed:incidencias:clear": "ts-node src/scripts/clear-incidencias.ts"
+    "seed:incidencias:clear": "ts-node src/scripts/clear-incidencias.ts",
+    "seed:metrics": "ts-node src/scripts/seed-metrics.ts",
+    "seed:metrics:clear": "ts-node src/scripts/clear-metrics.ts",
+    "seed:all": "npm run seed:incidencias && npm run seed:metrics"
   },
   "dependencies": {
     "@faker-js/faker": "^9.9.0",
