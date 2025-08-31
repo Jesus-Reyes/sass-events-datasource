@@ -1,0 +1,149 @@
+{
+  "info": {
+    "name": "SASS Eventos - Incidencias API",
+    "description": "Colección de Postman para probar la API de Incidencias",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Crear Incidencia",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n  \"folio\": \"INC000012345\",\n  \"titulo\": \"Outage in Mortgage Application Processing\",\n  \"descripcion\": \"Service interruption affecting mortgage application processing system\",\n  \"severidadExterna\": \"High\",\n  \"canal\": {\n    \"cfsId\": 20,\n    \"cfsNombre\": \"Hipotecas Residenciales\"\n  },\n  \"bu\": {\n    \"buId\": 18,\n    \"buNombre\": \"BBVA España - Banca Minorista\"\n  },\n  \"impacto\": {\n    \"inicioImpacto\": \"2025-08-02T05:00:00.000Z\",\n    \"finImpacto\": \"2025-08-02T08:55:00.000Z\"\n  },\n  \"fuente\": {\n    \"sistema\": \"Helix\",\n    \"version\": \"21.05\",\n    \"ultima_actualizacion\": \"2025-08-02 09:35:00 UTC\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/incidencias",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "incidencias"
+          ]
+        },
+        "description": "Crear una nueva incidencia en el sistema"
+      },
+      "response": []
+    },
+    {
+      "name": "Obtener Todas las Incidencias",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/incidencias",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "incidencias"
+          ]
+        },
+        "description": "Obtener todas las incidencias sin paginación"
+      },
+      "response": []
+    },
+    {
+      "name": "Obtener Incidencias con Paginación",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/incidencias?page=1&limit=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "incidencias"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1",
+              "description": "Número de página (por defecto: 1)"
+            },
+            {
+              "key": "limit",
+              "value": "10",
+              "description": "Límite de resultados por página (por defecto: 10, máximo: 100)"
+            }
+          ]
+        },
+        "description": "Obtener incidencias con paginación. Retorna metadatos de paginación."
+      },
+      "response": []
+    },
+    {
+      "name": "Crear Incidencia - Ejemplo 2",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"550e8400-e29b-41d4-a716-446655440001\",\n  \"folio\": \"INC000012346\",\n  \"titulo\": \"Sistema de Tarjetas Inoperativo\",\n  \"descripcion\": \"El sistema de procesamiento de tarjetas de crédito presenta fallos intermitentes\",\n  \"severidadExterna\": \"Medium\",\n  \"canal\": {\n    \"cfsId\": 15,\n    \"cfsNombre\": \"Tarjetas de Crédito\"\n  },\n  \"bu\": {\n    \"buId\": 22,\n    \"buNombre\": \"BBVA España - Banca Digital\"\n  },\n  \"impacto\": {\n    \"inicioImpacto\": \"2025-08-01T14:30:00.000Z\",\n    \"finImpacto\": \"2025-08-01T16:45:00.000Z\"\n  },\n  \"fuente\": {\n    \"sistema\": \"CardProcessor\",\n    \"version\": \"3.2.1\",\n    \"ultima_actualizacion\": \"2025-08-01 17:00:00 UTC\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/incidencias",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "incidencias"
+          ]
+        },
+        "description": "Crear otra incidencia de ejemplo para testing"
+      },
+      "response": []
+    },
+    {
+      "name": "Paginación - Segunda Página",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/incidencias?page=2&limit=5",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "incidencias"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "2",
+              "description": "Segunda página"
+            },
+            {
+              "key": "limit",
+              "value": "5",
+              "description": "5 resultados por página"
+            }
+          ]
+        },
+        "description": "Ejemplo de paginación - obtener la segunda página con 5 elementos"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api",
+      "type": "string"
+    }
+  ]
+}

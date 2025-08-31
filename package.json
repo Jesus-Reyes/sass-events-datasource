@@ -19,8 +19,8 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     
-    "seed:incidencias": "ts-node scripts/seed-incidencias.ts",
-    "seed:incidencias:clear": "ts-node scripts/clear-incidencias.ts"
+    "seed:incidencias": "ts-node src/scripts/seed-incidencias.ts",
+    "seed:incidencias:clear": "ts-node src/scripts/clear-incidencias.ts"
   },
   "dependencies": {
     "@faker-js/faker": "^9.9.0",

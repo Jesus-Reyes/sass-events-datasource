@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
-import { IncidenciaSeed } from 'src/api/incidencias/seeds/incidencias-seed.service';
-import { AppModule } from 'src/app.module';
+import { IncidenciaSeed } from '../api/incidencias/seeds/incidencias-seed.service';
+import { AppModule } from '../app.module';
 
 
 async function bootstrap() {
@@ -18,4 +18,4 @@ async function bootstrap() {
   }
 }
 
-bootstrap();
+bootstrap().catch(console.error);

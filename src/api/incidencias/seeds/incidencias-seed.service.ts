@@ -97,15 +97,10 @@ export class IncidenciaSeed {
         to: new Date(), // Ahora
       });
 
-      // El fin del impacto puede ser después del inicio o null si aún está activo
-      const impactoFin = faker.datatype.boolean(0.7)
-        ? faker.date.between({
+
+      const impactoFin = faker.date.between({
           from: impactoInicio,
-          to: new Date(impactoInicio.getTime() + (24 * 60 * 60 * 1000 * 30)), // Máximo 30 días después
-        })
-        : faker.date.between({
-          from: impactoInicio,
-          to: new Date(impactoInicio.getTime() + (60 * 60 * 1000 * 8)), // Máximo 8 horas después
+          to: new Date(impactoInicio.getTime() + (60 * 60 * 1000 * 0.75)), // Máximo 8 horas después
         });
 
       const incidencia = {
