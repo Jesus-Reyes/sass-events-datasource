@@ -140,17 +140,22 @@ Content-Type: application/json
 
 ## 4. Flujo Completo de Análisis
 
-### Paso 1: Preparar datos
+### Paso 1: Preparar datos (orden correcto)
 ```bash
-# Generar incidencias
+# 1. Generar incidencias primero
 npm run seed:incidencias
 
-# Generar baseline
+# 2. Generar baseline basado en fechas de incidencias
 npm run seed:baseline
 
-# Generar métricas para incidencias
+# 3. Generar métricas para incidencias
 npm run seed:metrics
+
+# O usar el comando completo
+npm run seed:all
 ```
+
+**Nota**: El orden es importante porque baseline ahora se basa en las fechas de las incidencias existentes.
 
 ### Paso 2: Obtener ID de incidencia
 ```http

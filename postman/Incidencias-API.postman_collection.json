@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "SASS Eventos Datasources - API",
-    "description": "Colección de Postman para probar las APIs de Incidencias y Métricas",
+    "description": "Colección de Postman para probar las APIs de Incidencias, Métricas y Baseline del sistema SASS Eventos Datasources",
     "version": "2.0.0",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -393,6 +393,336 @@
       "description": "Endpoints para gestión de métricas transaccionales"
     },
     {
+      "name": "Baseline",
+      "item": [
+        {
+          "name": "CRUD Básico",
+          "item": [
+            {
+              "name": "Crear Baseline Manual",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fecha\": \"2025-08-31\",\n  \"hora\": \"14:00\",\n  \"canalId\": 1,\n  \"sistemaAfectado\": \"Core Banking\",\n  \"transaccionesExitosas\": 1450,\n  \"transaccionesConError\": 15,\n  \"tiempoRespuestaPromedio\": 0.85,\n  \"tiempoRespuestaP95\": 1.2,\n  \"tiempoRespuestaP99\": 2.1,\n  \"cpuUtilization\": 55.5,\n  \"memoryUtilization\": 62.3,\n  \"diskUtilization\": 28.7,\n  \"tipoDia\": \"weekday\",\n  \"cargaOperacional\": \"peak\",\n  \"buId\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/baseline",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "baseline"
+                  ]
+                },
+                "description": "Crear un registro de baseline manualmente"
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener Todos los Baselines",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/baseline?page=1&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "baseline"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Número de página"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "description": "Elementos por página"
+                    },
+                    {
+                      "key": "fechaInicio",
+                      "value": "",
+                      "description": "Fecha de inicio (YYYY-MM-DD)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fechaFin",
+                      "value": "",
+                      "description": "Fecha de fin (YYYY-MM-DD)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "canalId",
+                      "value": "",
+                      "description": "Filtrar por canal específico",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sistemaAfectado",
+                      "value": "",
+                      "description": "Filtrar por sistema específico",
+                      "disabled": true
+                    },
+                    {
+                      "key": "tipoDia",
+                      "value": "",
+                      "description": "weekday, weekend, holiday",
+                      "disabled": true
+                    },
+                    {
+                      "key": "cargaOperacional",
+                      "value": "",
+                      "description": "peak, normal, low",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Obtener baselines con filtros opcionales y paginación"
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener Baseline por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/baseline/{{baselineId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "baseline",
+                    "{{baselineId}}"
+                  ]
+                },
+                "description": "Obtener un baseline específico por su ID"
+              },
+              "response": []
+            },
+            {
+              "name": "Actualizar Baseline",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"transaccionesExitosas\": 1500,\n  \"transaccionesConError\": 12,\n  \"tiempoRespuestaPromedio\": 0.82\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/baseline/{{baselineId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "baseline",
+                    "{{baselineId}}"
+                  ]
+                },
+                "description": "Actualizar un baseline existente"
+              },
+              "response": []
+            },
+            {
+              "name": "Eliminar Baseline",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/baseline/{{baselineId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "baseline",
+                    "{{baselineId}}"
+                  ]
+                },
+                "description": "Eliminar un baseline específico"
+              },
+              "response": []
+            }
+          ],
+          "description": "Operaciones CRUD básicas para baseline"
+        },
+        {
+          "name": "Generación de Datos",
+          "item": [
+            {
+              "name": "Generar Baseline Masivo",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fechaInicio\": \"2025-08-01\",\n  \"fechaFin\": \"2025-08-31\",\n  \"canales\": [1, 2, 3, 4, 5],\n  \"sistemas\": [\"Core Banking\", \"Payment Gateway\", \"Customer Service\"],\n  \"busIds\": [1, 2, 3]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/baseline/generate",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "baseline",
+                    "generate"
+                  ]
+                },
+                "description": "Generar datos de baseline simulados para un rango de fechas específico"
+              },
+              "response": []
+            }
+          ],
+          "description": "Endpoints para generación masiva de datos baseline"
+        },
+        {
+          "name": "Análisis Comparativo",
+          "item": [
+            {
+              "name": "Comparar Incidencia con Baseline",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"diasComparacion\": 7,\n  \"tipoComparacion\": \"same_weekday\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/baseline/compare/incidencia/{{incidenciaId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "baseline",
+                    "compare",
+                    "incidencia",
+                    "{{incidenciaId}}"
+                  ]
+                },
+                "description": "Comparar una incidencia específica con su baseline histórico"
+              },
+              "response": []
+            },
+            {
+              "name": "Análisis Comparativo Manual",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fechaIncidencia\": \"2025-08-31\",\n  \"horaInicioIncidencia\": \"14:00\",\n  \"horaFinIncidencia\": \"16:30\",\n  \"canalId\": 1,\n  \"sistemaAfectado\": \"Core Banking\",\n  \"diasComparacion\": 14,\n  \"tipoComparacion\": \"same_weekday\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/baseline/compare/analysis",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "baseline",
+                    "compare",
+                    "analysis"
+                  ]
+                },
+                "description": "Realizar análisis comparativo detallado con parámetros específicos"
+              },
+              "response": []
+            }
+          ],
+          "description": "Endpoints para análisis comparativo entre incidencias y baseline"
+        },
+        {
+          "name": "Estadísticas",
+          "item": [
+            {
+              "name": "Estadísticas Globales de Baseline",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/baseline/stats",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "baseline",
+                    "stats"
+                  ]
+                },
+                "description": "Obtener estadísticas globales de todos los datos baseline"
+              },
+              "response": []
+            }
+          ],
+          "description": "Endpoints para consultar estadísticas de baseline"
+        },
+        {
+          "name": "Mantenimiento",
+          "item": [
+            {
+              "name": "Limpiar Baseline por Rango",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fechaInicio\": \"2025-08-01\",\n  \"fechaFin\": \"2025-08-31\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/baseline/clear/range",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "baseline",
+                    "clear",
+                    "range"
+                  ]
+                },
+                "description": "Eliminar datos baseline para un rango de fechas específico"
+              },
+              "response": []
+            }
+          ],
+          "description": "Endpoints para mantenimiento de datos baseline"
+        }
+      ],
+      "description": "Endpoints para gestión de baseline operacional y análisis comparativo"
+    },
+    {
       "name": "Flujo Completo - Ejemplo",
       "item": [
         {
@@ -510,6 +840,183 @@
         }
       ],
       "description": "Flujo completo de ejemplo: desde obtener una incidencia hasta generar y consultar sus métricas"
+    },
+    {
+      "name": "Flujo Completo con Baseline",
+      "item": [
+        {
+          "name": "1. Obtener Primera Incidencia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Extraer ID de la primera incidencia y guardarlo como variable",
+                  "if (pm.response.code === 200) {",
+                  "    const responseJson = pm.response.json();",
+                  "    if (responseJson.data && responseJson.data.length > 0) {",
+                  "        const incidenciaId = responseJson.data[0].id;",
+                  "        pm.collectionVariables.set('incidenciaId', incidenciaId);",
+                  "        console.log('ID de incidencia guardado:', incidenciaId);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/incidencias?page=1&limit=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "incidencias"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Obtener la primera incidencia disponible y guardar su ID"
+          },
+          "response": []
+        },
+        {
+          "name": "2. Generar Métricas para la Incidencia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"intervalos\": 30\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/metrics/simulate/{{incidenciaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "metrics",
+                "simulate",
+                "{{incidenciaId}}"
+              ]
+            },
+            "description": "Generar métricas simuladas para la incidencia"
+          },
+          "response": []
+        },
+        {
+          "name": "3. Comparar Incidencia con Baseline",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"diasComparacion\": 7,\n  \"tipoComparacion\": \"same_weekday\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/baseline/compare/incidencia/{{incidenciaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "baseline",
+                "compare",
+                "incidencia",
+                "{{incidenciaId}}"
+              ]
+            },
+            "description": "Comparar la incidencia con su baseline histórico para análisis de impacto"
+          },
+          "response": []
+        },
+        {
+          "name": "4. Consultar Serie de Tiempo de Métricas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/metrics/time-series/{{incidenciaId}}?intervalos=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "metrics",
+                "time-series",
+                "{{incidenciaId}}"
+              ],
+              "query": [
+                {
+                  "key": "intervalos",
+                  "value": "20",
+                  "description": "Número de intervalos para agrupar los datos"
+                }
+              ]
+            },
+            "description": "Obtener las métricas de la incidencia como serie de tiempo"
+          },
+          "response": []
+        },
+        {
+          "name": "5. Ver Estadísticas de Baseline",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/baseline/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "baseline",
+                "stats"
+              ]
+            },
+            "description": "Consultar estadísticas globales del baseline"
+          },
+          "response": []
+        },
+        {
+          "name": "6. Ver Estadísticas de Métricas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/metrics/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "metrics",
+                "stats"
+              ]
+            },
+            "description": "Consultar estadísticas globales de métricas"
+          },
+          "response": []
+        }
+      ],
+      "description": "Flujo completo con análisis comparativo: incidencia → métricas → comparación con baseline"
     }
   ],
   "variable": [
@@ -529,6 +1036,12 @@
       "value": "",
       "type": "string",
       "description": "ID de métrica para operaciones específicas"
+    },
+    {
+      "key": "baselineId",
+      "value": "",
+      "type": "string",
+      "description": "ID de baseline para operaciones específicas"
     }
   ]
 }

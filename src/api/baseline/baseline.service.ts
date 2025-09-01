@@ -123,6 +123,7 @@ export class BaselineService {
 
   /**
    * Genera datos de baseline simulados para un rango de fechas
+   * Optimizado para procesar en lotes y evitar desbordamiento de memoria
    */
   async generateBaselineData(
     fechaInicio: Date,
@@ -131,10 +132,22 @@ export class BaselineService {
     sistemas: string[],
     busIds: number[]
   ): Promise<BaselineMetric[]> {
-    const baselines: BaselineMetric[] = [];
+    // Limpiar datos existentes para el rango de fechas primero
+    await this.baselineRepository.delete({
+      fecha: Between(fechaInicio, fechaFin)
+    });
+
+    const BATCH_SIZE = 1000; // Procesar en lotes de 1000 registros
+    const allSavedBaselines: BaselineMetric[] = [];
     const currentDate = new Date(fechaInicio);
+    let batch: BaselineMetric[] = [];
+    let totalProcessed = 0;
+
+    console.log(`📊 Iniciando generación de baseline en lotes de ${BATCH_SIZE} registros...`);
 
     while (currentDate <= fechaFin) {
+      console.log(`📅 Procesando fecha: ${currentDate.toDateString()}`);
+      
       // Generar datos cada hora para cada combinación
       for (let hour = 0; hour < 24; hour++) {
         for (const canalId of canales) {
@@ -157,7 +170,21 @@ export class BaselineService {
                 ...baselineData
               });
 
-              baselines.push(baseline);
+              batch.push(baseline);
+
+              // Guardar lote cuando alcance el tamaño deseado
+              if (batch.length >= BATCH_SIZE) {
+                const savedBatch = await this.baselineRepository.save(batch);
+                allSavedBaselines.push(...savedBatch);
+                totalProcessed += batch.length;
+                console.log(`💾 Guardado lote: ${totalProcessed} registros procesados`);
+                
+                // Limpiar memoria
+                batch = [];
+                
+                // Pequeña pausa para liberar memoria
+                await new Promise(resolve => setTimeout(resolve, 10));
+              }
             }
           }
         }
@@ -166,12 +193,16 @@ export class BaselineService {
       currentDate.setDate(currentDate.getDate() + 1);
     }
 
-    // Limpiar datos existentes para el rango de fechas
-    await this.baselineRepository.delete({
-      fecha: Between(fechaInicio, fechaFin)
-    });
+    // Guardar el último lote si no está vacío
+    if (batch.length > 0) {
+      const savedBatch = await this.baselineRepository.save(batch);
+      allSavedBaselines.push(...savedBatch);
+      totalProcessed += batch.length;
+      console.log(`💾 Guardado lote final: ${totalProcessed} registros totales`);
+    }
 
-    return await this.baselineRepository.save(baselines);
+    console.log(`✅ Generación completada: ${totalProcessed} registros de baseline guardados`);
+    return allSavedBaselines;
   }
 
   /**

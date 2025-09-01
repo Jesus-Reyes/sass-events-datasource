@@ -9,7 +9,7 @@ async function bootstrap() {
     const baselineSeedService = app.get(BaselineSeedService);
     
     console.log('🧹 Iniciando limpieza de datos baseline...\n');
-    await baselineSeedService.clearBaselineData();
+    await baselineSeedService.clear();
     console.log('\n🎉 Proceso de limpieza completado exitosamente');
     
   } catch (error) {

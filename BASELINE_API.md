@@ -173,19 +173,37 @@ Comparar si una incidencia tuvo:
 ```bash
 npm run seed:baseline
 ```
-Genera 30 días de datos baseline para todos los canales y sistemas.
+Analiza las incidencias existentes y genera datos baseline para el rango de fechas calculado automáticamente (14 días antes de la primera incidencia hasta 7 días después de la última).
 
 ### Limpiar Datos Baseline
 ```bash
 npm run seed:baseline:clear
 ```
-Limpia datos baseline existentes.
+Limpia datos baseline basándose en el rango de fechas de las incidencias existentes.
 
 ### Generar Todo
 ```bash
 npm run seed:all
 ```
-Genera incidencias, métricas y baseline.
+Genera incidencias, métricas y baseline en el orden correcto.
+
+## Generación Inteligente de Datos
+
+El sistema ahora calcula automáticamente:
+
+### 1. **Rango de Fechas Dinámico**
+- **Fecha inicio**: 14 días antes de la primera incidencia
+- **Fecha fin**: 7 días después de la última incidencia
+- **Propósito**: Asegurar datos baseline suficientes para comparaciones
+
+### 2. **Configuración Automática**
+- **Canales**: Extrae canales únicos de las incidencias existentes
+- **Sistemas**: Extrae sistemas únicos de las incidencias existentes  
+- **BUs**: Extrae business units únicos de las incidencias existentes
+
+### 3. **Consistencia de Datos**
+- Los baseline se generan solo para combinaciones canal/sistema/BU que existen en incidencias reales
+- Garantiza que siempre habrá baseline disponible para cualquier análisis comparativo
 
 ## Ejemplo de Flujo Completo
 

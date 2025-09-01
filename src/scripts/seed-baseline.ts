@@ -9,7 +9,7 @@ async function bootstrap() {
     const baselineSeedService = app.get(BaselineSeedService);
     
     console.log('🚀 Iniciando generación de datos baseline...\n');
-    await baselineSeedService.seedBaselineData();
+    await baselineSeedService.run();
     console.log('\n🎉 Proceso de seeding completado exitosamente');
     
   } catch (error) {

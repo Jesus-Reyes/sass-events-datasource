@@ -1,11 +1,12 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Index } from 'typeorm';
 
 @Entity('baseline_metrics')
-@Index(['fecha', 'canalId', 'sistemaAfectado'], { unique: true })
+@Index(['fecha', 'hora', 'canalId', 'sistemaAfectado', 'buId'], { unique: true })
 @Index(['fecha'])
 @Index(['canalId'])
 @Index(['sistemaAfectado'])
 @Index(['hora'])
+@Index(['buId'])
 export class BaselineMetric {
   @PrimaryGeneratedColumn('uuid')
   id: string;
