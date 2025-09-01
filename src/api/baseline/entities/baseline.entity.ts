@@ -1,7 +1,9 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Index, ManyToOne, JoinColumn } from 'typeorm';
+import { Incidencia } from '../../incidencias/entities/incidencia.entity';
 
 @Entity('baseline_metrics')
-@Index(['fecha', 'hora', 'canalId', 'sistemaAfectado', 'buId'], { unique: true })
+@Index(['incidenciaId', 'fecha', 'hora', 'canalId', 'sistemaAfectado'], { unique: true })
+@Index(['incidenciaId'])
 @Index(['fecha'])
 @Index(['canalId'])
 @Index(['sistemaAfectado'])
@@ -10,6 +12,14 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Index } from 
 export class BaselineMetric {
   @PrimaryGeneratedColumn('uuid')
   id: string;
+
+  // Relación con la incidencia para la cual se genera este baseline
+  @ManyToOne(() => Incidencia)
+  @JoinColumn({ name: 'incidenciaId' })
+  incidencia: Incidencia;
+
+  @Column('uuid')
+  incidenciaId: string;
 
   @Column('date')
   fecha: Date;

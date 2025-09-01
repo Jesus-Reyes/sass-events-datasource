@@ -2,7 +2,7 @@
   "info": {
     "name": "SASS Eventos Datasources - API",
     "description": "Colección de Postman para probar las APIs de Incidencias, Métricas y Baseline del sistema SASS Eventos Datasources",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -660,6 +660,44 @@
           "description": "Endpoints para análisis comparativo entre incidencias y baseline"
         },
         {
+          "name": "Consultas Específicas",
+          "item": [
+            {
+              "name": "Obtener Baseline por Incidencia",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/baseline/incidencia/{{incidenciaId}}?page=1&limit=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "baseline",
+                    "incidencia",
+                    "{{incidenciaId}}"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Número de página (opcional, por defecto 1)"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10",
+                      "description": "Registros por página (opcional, por defecto 10)"
+                    }
+                  ]
+                },
+                "description": "Obtener todos los registros baseline asociados a una incidencia específica con estadísticas calculadas y paginación"
+              },
+              "response": []
+            }
+          ],
+          "description": "Endpoints para consultas específicas de baseline"
+        },
+        {
           "name": "Estadísticas",
           "item": [
             {
@@ -892,7 +930,39 @@
           "response": []
         },
         {
-          "name": "2. Generar Métricas para la Incidencia",
+          "name": "3. Obtener Baseline de la Incidencia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/baseline/incidencia/{{incidenciaId}}?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "baseline",
+                "incidencia",
+                "{{incidenciaId}}"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Página de resultados"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Registros por página"
+                }
+              ]
+            },
+            "description": "Obtener los datos baseline asociados a la incidencia con estadísticas"
+          },
+          "response": []
+        },
+        {
+          "name": "4. Generar Métricas para la Incidencia",
           "request": {
             "method": "POST",
             "header": [
@@ -921,7 +991,7 @@
           "response": []
         },
         {
-          "name": "3. Comparar Incidencia con Baseline",
+          "name": "5. Comparar Incidencia con Baseline",
           "request": {
             "method": "POST",
             "header": [
@@ -951,7 +1021,7 @@
           "response": []
         },
         {
-          "name": "4. Consultar Serie de Tiempo de Métricas",
+          "name": "6. Consultar Serie de Tiempo de Métricas",
           "request": {
             "method": "GET",
             "header": [],
@@ -978,7 +1048,7 @@
           "response": []
         },
         {
-          "name": "5. Ver Estadísticas de Baseline",
+          "name": "7. Ver Estadísticas de Baseline",
           "request": {
             "method": "GET",
             "header": [],
@@ -997,7 +1067,7 @@
           "response": []
         },
         {
-          "name": "6. Ver Estadísticas de Métricas",
+          "name": "8. Ver Estadísticas de Métricas",
           "request": {
             "method": "GET",
             "header": [],
@@ -1016,7 +1086,7 @@
           "response": []
         }
       ],
-      "description": "Flujo completo con análisis comparativo: incidencia → métricas → comparación con baseline"
+      "description": "Flujo completo con análisis comparativo: incidencia → baseline asociado → métricas → comparación con baseline histórico"
     }
   ],
   "variable": [

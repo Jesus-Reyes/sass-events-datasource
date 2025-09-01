@@ -1,6 +1,10 @@
-import { IsDateString, IsNumber, IsOptional, IsString, IsEnum, Min, Max } from 'class-validator';
+import { IsDateString, IsNumber, IsOptional, IsString, IsEnum, Min, Max, IsUUID } from 'class-validator';
 
 export class CreateBaselineDto {
+  @IsOptional()
+  @IsUUID()
+  incidenciaId?: string;
+
   @IsDateString()
   fecha: string;
 

@@ -333,6 +333,234 @@ export class BaselineService {
     };
   }
 
+  /**
+   * Genera datos de baseline para una incidencia específica
+   */
+  async generateBaselineDataForIncidencia(
+    incidenciaId: string,
+    fechaInicio: Date,
+    fechaFin: Date,
+    canales: number[],
+    sistemas: string[],
+    busIds: number[]
+  ): Promise<BaselineMetric[]> {
+    const BATCH_SIZE = 500; // Tamaño de lote más pequeño para incidencias específicas
+    const allSavedBaselines: BaselineMetric[] = [];
+    const currentDate = new Date(fechaInicio);
+    let batch: BaselineMetric[] = [];
+
+    while (currentDate <= fechaFin) {
+      // Generar datos cada hora para cada combinación
+      for (let hour = 0; hour < 24; hour++) {
+        for (const canalId of canales) {
+          for (const sistema of sistemas) {
+            for (const buId of busIds) {
+              const hora = `${hour.toString().padStart(2, '0')}:00`;
+              const tipoDia = this.determineTipoDia(currentDate);
+              const cargaOperacional = this.determineCargaOperacional(hora);
+              
+              const baselineData = this.generateNaturalMetrics(tipoDia, cargaOperacional, hora, canalId, sistema);
+              
+              const baseline = this.baselineRepository.create({
+                incidenciaId,
+                fecha: new Date(currentDate),
+                hora,
+                canalId,
+                sistemaAfectado: sistema,
+                buId,
+                tipoDia,
+                cargaOperacional,
+                ...baselineData
+              });
+
+              batch.push(baseline);
+
+              // Guardar lote cuando alcance el tamaño deseado
+              if (batch.length >= BATCH_SIZE) {
+                const savedBatch = await this.baselineRepository.save(batch);
+                allSavedBaselines.push(...savedBatch);
+                
+                // Limpiar memoria
+                batch = [];
+                
+                // Pequeña pausa para liberar memoria
+                await new Promise(resolve => setTimeout(resolve, 5));
+              }
+            }
+          }
+        }
+      }
+
+      currentDate.setDate(currentDate.getDate() + 1);
+    }
+
+    // Guardar el último lote si no está vacío
+    if (batch.length > 0) {
+      const savedBatch = await this.baselineRepository.save(batch);
+      allSavedBaselines.push(...savedBatch);
+    }
+
+    return allSavedBaselines;
+  }
+
+  /**
+   * Limpia datos de baseline para una incidencia específica
+   */
+  async clearBaselineForIncidencia(incidenciaId: string): Promise<void> {
+    await this.baselineRepository.delete({
+      incidenciaId
+    });
+  }
+
+  /**
+   * Limpia todos los datos de baseline
+   */
+  async clearAllBaselineData(): Promise<void> {
+    await this.baselineRepository.clear();
+  }
+
+  /**
+   * Obtiene todos los registros baseline para una incidencia específica
+   */
+  async findByIncidenciaId(incidenciaId: string, query?: Partial<BaselineQueryDto>): Promise<{
+    data: BaselineMetric[];
+    total: number;
+    incidenciaInfo: {
+      incidenciaId: string;
+      rangoFechas: {
+        fechaInicio: string;
+        fechaFin: string;
+      };
+      configuracion: {
+        canalId: number;
+        sistemaAfectado: string;
+        buId: number;
+      };
+    };
+    estadisticas: {
+      totalRegistros: number;
+      diasUnicos: number;
+      horasUnicas: number;
+      promedioTransacciones: number;
+      promedioTiempoRespuesta: number;
+      promedioExito: number;
+    };
+  }> {
+    const { page = 1, limit = 100 } = query || {};
+
+    // Verificar que la incidencia existe
+    const incidencia = await this.incidenciaRepository.findOne({
+      where: { id: incidenciaId }
+    });
+
+    if (!incidencia) {
+      throw new NotFoundException(`Incidencia con ID ${incidenciaId} no encontrada`);
+    }
+
+    // Construir query builder
+    const queryBuilder = this.baselineRepository
+      .createQueryBuilder('baseline')
+      .where('baseline.incidenciaId = :incidenciaId', { incidenciaId })
+      .orderBy('baseline.fecha', 'ASC')
+      .addOrderBy('baseline.hora', 'ASC');
+
+    // Aplicar filtros adicionales si se proporcionan
+    if (query?.fechaInicio && query?.fechaFin) {
+      queryBuilder.andWhere('baseline.fecha BETWEEN :fechaInicio AND :fechaFin', {
+        fechaInicio: query.fechaInicio,
+        fechaFin: query.fechaFin
+      });
+    }
+
+    if (query?.tipoDia) {
+      queryBuilder.andWhere('baseline.tipoDia = :tipoDia', { tipoDia: query.tipoDia });
+    }
+
+    if (query?.cargaOperacional) {
+      queryBuilder.andWhere('baseline.cargaOperacional = :cargaOperacional', { 
+        cargaOperacional: query.cargaOperacional 
+      });
+    }
+
+    // Obtener todos los datos para estadísticas
+    const allBaselines = await queryBuilder.getMany();
+
+    // Obtener datos paginados
+    const [baselines, total] = await queryBuilder
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getManyAndCount();
+
+    // Calcular estadísticas
+    const estadisticas = this.calculateBaselineStatistics(allBaselines);
+
+    // Determinar rango de fechas de los baselines
+    const fechas = allBaselines.map(b => {
+      const fecha = b.fecha instanceof Date ? b.fecha : new Date(b.fecha);
+      return fecha;
+    }).sort();
+    const rangoFechas = fechas.length > 0 ? {
+      fechaInicio: fechas[0].toISOString().split('T')[0],
+      fechaFin: fechas[fechas.length - 1].toISOString().split('T')[0]
+    } : {
+      fechaInicio: '',
+      fechaFin: ''
+    };
+
+    return {
+      data: baselines,
+      total,
+      incidenciaInfo: {
+        incidenciaId,
+        rangoFechas,
+        configuracion: {
+          canalId: incidencia.canalCfsId,
+          sistemaAfectado: incidencia.fuenteSistema,
+          buId: incidencia.buId
+        }
+      },
+      estadisticas
+    };
+  }
+
+  /**
+   * Calcula estadísticas específicas para baselines de una incidencia
+   */
+  private calculateBaselineStatistics(baselines: BaselineMetric[]) {
+    if (baselines.length === 0) {
+      return {
+        totalRegistros: 0,
+        diasUnicos: 0,
+        horasUnicas: 0,
+        promedioTransacciones: 0,
+        promedioTiempoRespuesta: 0,
+        promedioExito: 0
+      };
+    }
+
+    const fechasUnicas = new Set(baselines.map(b => {
+      const fecha = b.fecha instanceof Date ? b.fecha : new Date(b.fecha);
+      return fecha.toISOString().split('T')[0];
+    }));
+    const horasUnicas = new Set(baselines.map(b => b.hora));
+
+    const totalTransacciones = baselines.reduce((acc, b) => 
+      acc + parseFloat(b.transaccionesTotal.toString()), 0);
+    const totalTiempoRespuesta = baselines.reduce((acc, b) => 
+      acc + parseFloat(b.tiempoRespuestaPromedio.toString()), 0);
+    const totalExito = baselines.reduce((acc, b) => 
+      acc + parseFloat(b.porcentajeExito.toString()), 0);
+
+    return {
+      totalRegistros: baselines.length,
+      diasUnicos: fechasUnicas.size,
+      horasUnicas: horasUnicas.size,
+      promedioTransacciones: Math.round(totalTransacciones / baselines.length),
+      promedioTiempoRespuesta: Math.round((totalTiempoRespuesta / baselines.length) * 1000) / 1000,
+      promedioExito: Math.round((totalExito / baselines.length) * 100) / 100
+    };
+  }
+
   // Métodos privados para cálculos y generación de datos
 
   private generateRandomUtilization(min: number, max: number): number {

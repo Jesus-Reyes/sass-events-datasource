@@ -23,6 +23,14 @@ export class BaselineController {
     return this.baselineService.getGlobalBaselineStats();
   }
 
+  @Get('incidencia/:incidenciaId')
+  findByIncidenciaId(
+    @Param('incidenciaId', ParseUUIDPipe) incidenciaId: string,
+    @Query() query?: BaselineQueryDto
+  ) {
+    return this.baselineService.findByIncidenciaId(incidenciaId, query);
+  }
+
   @Get(':id')
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.baselineService.findOne(id);
