@@ -12,7 +12,7 @@ export class BaselineQueryDto {
   @Transform(({ value }) => parseInt(value as string))
   @IsNumber()
   @Min(1)
-  limit?: number = 10;
+  limit?: number = 84;
 
   @IsOptional()
   @IsDateString()

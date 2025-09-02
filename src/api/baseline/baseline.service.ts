@@ -471,13 +471,14 @@ export class BaselineService {
    */
   async findByIncidenciaId(incidenciaId: string, query?: Partial<BaselineQueryDto>): Promise<{
     data: BaselineMetric[];
-    total: number;
+    registrosEnPagina: number;
     incidenciaInfo: {
       incidenciaId: string;
       rangoFechas: {
         fechaInicio: string;
         fechaFin: string;
       };
+      uniqueDates: string[];
       configuracion: {
         canalId: number;
         sistemaAfectado: string;
@@ -533,10 +534,10 @@ export class BaselineService {
     const allBaselines = await queryBuilder.getMany();
 
     // Obtener datos paginados
-    const [baselines, total] = await queryBuilder
+    const baselines = await queryBuilder
       .skip((page - 1) * limit)
       .take(limit)
-      .getManyAndCount();
+      .getMany();
 
     // Calcular estadísticas
     const estadisticas = this.calculateBaselineStatistics(allBaselines);
@@ -554,12 +555,19 @@ export class BaselineService {
       fechaFin: ''
     };
 
+    // Obtener fechas únicas ordenadas para auxiliar al frontend
+    const uniqueDates = [...new Set(allBaselines.map(b => {
+      const fecha = b.fecha instanceof Date ? b.fecha : new Date(b.fecha);
+      return fecha.toISOString().split('T')[0];
+    }))].sort();
+
     return {
       data: baselines,
-      total,
+      registrosEnPagina: baselines.length,
       incidenciaInfo: {
         incidenciaId,
         rangoFechas,
+        uniqueDates,
         configuracion: {
           canalId: incidencia.canalCfsId,
           sistemaAfectado: incidencia.fuenteSistema,
