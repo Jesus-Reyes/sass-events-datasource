@@ -335,6 +335,10 @@ export class BaselineService {
 
   /**
    * Genera datos de baseline para una incidencia específica
+   * Genera exactamente 21 registros distribuidos en 4 lotes:
+   * - 2 fechas hacia el pasado
+   * - 2 fechas hacia el futuro
+   * - Basados en el período de tiempo específico de la incidencia
    */
   async generateBaselineDataForIncidencia(
     incidenciaId: string,
@@ -344,63 +348,85 @@ export class BaselineService {
     sistemas: string[],
     busIds: number[]
   ): Promise<BaselineMetric[]> {
-    const BATCH_SIZE = 500; // Tamaño de lote más pequeño para incidencias específicas
     const allSavedBaselines: BaselineMetric[] = [];
-    const currentDate = new Date(fechaInicio);
-    let batch: BaselineMetric[] = [];
+    
+    // Obtener la fecha base de la incidencia (fecha de inicio)
+    const fechaBaseIncidencia = new Date(fechaInicio);
+    fechaBaseIncidencia.setHours(0, 0, 0, 0); // Resetear a medianoche
+    
+    // Definir las 4 fechas de lotes: 2 pasado + 2 futuro
+    const fechasLotes = [
+      new Date(fechaBaseIncidencia.getTime() - 2 * 24 * 60 * 60 * 1000), // -2 días
+      new Date(fechaBaseIncidencia.getTime() - 1 * 24 * 60 * 60 * 1000), // -1 día
+      new Date(fechaBaseIncidencia.getTime() + 1 * 24 * 60 * 60 * 1000), // +1 día
+      new Date(fechaBaseIncidencia.getTime() + 2 * 24 * 60 * 60 * 1000), // +2 días
+    ];
 
-    while (currentDate <= fechaFin) {
-      // Generar datos cada hora para cada combinación
-      for (let hour = 0; hour < 24; hour++) {
-        for (const canalId of canales) {
-          for (const sistema of sistemas) {
-            for (const buId of busIds) {
-              const hora = `${hour.toString().padStart(2, '0')}:00`;
-              const tipoDia = this.determineTipoDia(currentDate);
-              const cargaOperacional = this.determineCargaOperacional(hora);
-              
-              const baselineData = this.generateNaturalMetrics(tipoDia, cargaOperacional, hora, canalId, sistema);
-              
-              const baseline = this.baselineRepository.create({
-                incidenciaId,
-                fecha: new Date(currentDate),
-                hora,
-                canalId,
-                sistemaAfectado: sistema,
-                buId,
-                tipoDia,
-                cargaOperacional,
-                ...baselineData
-              });
+    // Calcular distribución de registros por lote (21 registros total)
+    const registrosPorLote = Math.floor(21 / 4); // 5 registros por lote
+    const registrosExtra = 21 % 4; // 1 registro extra para el primer lote
 
-              batch.push(baseline);
+    console.log(`📊 Generando 21 registros baseline distribuidos en 4 lotes para incidencia ${incidenciaId}`);
+    
+    for (let loteIndex = 0; loteIndex < fechasLotes.length; loteIndex++) {
+      const fechaLote = fechasLotes[loteIndex];
+      const registrosEnEsteLote = registrosPorLote + (loteIndex === 0 ? registrosExtra : 0);
+      
+      console.log(`📅 Lote ${loteIndex + 1}: ${fechaLote.toISOString().split('T')[0]} - ${registrosEnEsteLote} registros`);
+      
+      // Generar registros para este lote
+      for (let i = 0; i < registrosEnEsteLote; i++) {
+        // Distribuir las horas del día de manera equilibrada
+        const hora = Math.floor((24 / registrosEnEsteLote) * i);
+        const horaFormateada = `${hora.toString().padStart(2, '0')}:00:00`;
+        
+        // Usar el primer canal, sistema y BU disponible
+        const canalId = canales[0];
+        const sistema = sistemas[0];
+        const buId = busIds[0];
+        
+        const tipoDia = this.determineTipoDia(fechaLote);
+        const cargaOperacional = this.determineCargaOperacional(horaFormateada);
+        
+        // Generar métricas naturales
+        const metrics = this.generateNaturalMetrics(tipoDia, cargaOperacional, horaFormateada, canalId, sistema);
+        
+        const baseline = this.baselineRepository.create({
+          incidenciaId,
+          fecha: fechaLote.toISOString().split('T')[0],
+          hora: horaFormateada,
+          canalId,
+          sistemaAfectado: sistema,
+          buId,
+          tipoDia,
+          cargaOperacional,
+          ...metrics,
+        });
 
-              // Guardar lote cuando alcance el tamaño deseado
-              if (batch.length >= BATCH_SIZE) {
-                const savedBatch = await this.baselineRepository.save(batch);
-                allSavedBaselines.push(...savedBatch);
-                
-                // Limpiar memoria
-                batch = [];
-                
-                // Pequeña pausa para liberar memoria
-                await new Promise(resolve => setTimeout(resolve, 5));
-              }
-            }
-          }
-        }
+        allSavedBaselines.push(baseline);
       }
-
-      currentDate.setDate(currentDate.getDate() + 1);
     }
 
-    // Guardar el último lote si no está vacío
-    if (batch.length > 0) {
-      const savedBatch = await this.baselineRepository.save(batch);
-      allSavedBaselines.push(...savedBatch);
-    }
+    // Guardar todos los registros de una vez
+    const savedBaselines = await this.baselineRepository.save(allSavedBaselines);
+    
+    console.log(`✅ ${savedBaselines.length} registros baseline guardados para incidencia ${incidenciaId}`);
+    console.log(`📈 Distribución por fecha:`);
+    
+    // Mostrar distribución final
+    const distribucion: Record<string, number> = {};
+    savedBaselines.forEach(baseline => {
+      const fechaStr = typeof baseline.fecha === 'string' 
+        ? baseline.fecha 
+        : baseline.fecha.toISOString().split('T')[0];
+      distribucion[fechaStr] = (distribucion[fechaStr] || 0) + 1;
+    });
+    
+    Object.entries(distribucion).forEach(([fecha, cantidad]) => {
+      console.log(`   ${fecha}: ${cantidad} registros`);
+    });
 
-    return allSavedBaselines;
+    return savedBaselines;
   }
 
   /**

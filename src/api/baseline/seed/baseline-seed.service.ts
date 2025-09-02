@@ -27,18 +27,11 @@ export class BaselineSeedService {
 
     console.log(`📊 Encontradas ${incidencias.length} incidencias para generar baseline específico`);
 
-    // Calcular estimación más precisa
-    let totalEstimado = 0;
-    for (const incidencia of incidencias) {
-      const diasIncidencia = this.getDaysBetween(
-        new Date(incidencia.impactoInicio.getTime() - 24 * 60 * 60 * 1000), // -1 día
-        new Date(incidencia.impactoFin.getTime() + 24 * 60 * 60 * 1000)     // +1 día
-      );
-      totalEstimado += diasIncidencia * 24; // 24 horas por día, 1 registro por hora
-    }
+    // Calcular estimación: 21 registros por incidencia (nuevo comportamiento)
+    const totalEstimado = incidencias.length * 21;
 
-    console.log(`📊 Estimación: ~${totalEstimado} registros baseline total`);
-    console.log(`📈 Promedio estimado: ${Math.round(totalEstimado / incidencias.length)} registros por incidencia`);
+    console.log(`📊 Estimación: ${totalEstimado} registros baseline total`);
+    console.log(`📈 Fijo: 21 registros por incidencia (4 lotes de fechas)`);
 
     let totalBaselinesGenerados = 0;
     
@@ -61,7 +54,7 @@ export class BaselineSeedService {
       const duration = Math.round((endTime - startTime) / 1000);
 
       console.log(`\n✅ Completado! ${totalBaselinesGenerados} registros baseline generados en ${duration} segundos`);
-      console.log(`📈 Promedio: ${Math.round(totalBaselinesGenerados / incidencias.length)} registros por incidencia`);
+      console.log(`📈 Promedio: ${Math.round(totalBaselinesGenerados / incidencias.length)} registros por incidencia (esperado: 21)`);
       console.log(`⚡ Velocidad promedio: ${Math.round(totalBaselinesGenerados / duration)} registros/segundo`);
 
       // Mostrar estadísticas
@@ -75,34 +68,27 @@ export class BaselineSeedService {
 
   /**
    * Genera baseline específico para una incidencia
-   * Rango: ±1 día del período de impacto de la incidencia
+   * Nuevo comportamiento: Genera exactamente 21 registros en 4 lotes de fechas
+   * distribuidos en 2 fechas pasadas y 2 futuras respecto a la incidencia
    */
   private async generateBaselineForIncidencia(incidencia: Incidencia): Promise<number> {
-    // Calcular rango de fechas: 1 día antes del impacto hasta 1 día después del fin
-    const fechaInicio = new Date(incidencia.impactoInicio);
-    fechaInicio.setDate(fechaInicio.getDate() - 1); // 1 día antes
-    
-    const fechaFin = new Date(incidencia.impactoFin);
-    fechaFin.setDate(fechaFin.getDate() + 1); // 1 día después
+    console.log(`  📅 Período incidencia: ${incidencia.impactoInicio.toISOString()} a ${incidencia.impactoFin.toISOString()}`);
+    console.log(`  🏦 Canal: ${incidencia.canalCfsId}, Sistema: ${incidencia.fuenteSistema}, BU: ${incidencia.buId}`);
+    console.log(`  📊 Generando 21 registros baseline en 4 lotes de fechas`);
 
-    // Solo generar para el canal, sistema y BU de esta incidencia específica
+    // Solo usar el canal, sistema y BU de esta incidencia específica
     const canales = [incidencia.canalCfsId];
     const sistemas = [incidencia.fuenteSistema];
     const busIds = [incidencia.buId];
 
-    const totalDias = this.getDaysBetween(fechaInicio, fechaFin);
-    console.log(`  📅 Rango: ${fechaInicio.toDateString()} a ${fechaFin.toDateString()} (${totalDias} días)`);
-    console.log(`  🏦 Canal: ${incidencia.canalCfsId}, Sistema: ${incidencia.fuenteSistema}, BU: ${incidencia.buId}`);
-    console.log(`  📊 Estimado: ${totalDias * 24} registros (24 horas/día)`);
-
     // Limpiar baseline existente para esta incidencia
     await this.baselineService.clearBaselineForIncidencia(incidencia.id);
 
-    // Generar nuevos datos baseline
+    // Generar nuevos datos baseline con el nuevo método
     const baselines = await this.baselineService.generateBaselineDataForIncidencia(
       incidencia.id,
-      fechaInicio,
-      fechaFin,
+      incidencia.impactoInicio,  // Fecha de inicio de la incidencia
+      incidencia.impactoFin,     // Fecha de fin de la incidencia
       canales,
       sistemas,
       busIds
