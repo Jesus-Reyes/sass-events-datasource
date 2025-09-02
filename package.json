@@ -18,14 +18,16 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    
     "seed:incidencias": "ts-node src/scripts/seed-incidencias.ts",
     "seed:incidencias:clear": "ts-node src/scripts/clear-incidencias.ts",
     "seed:metrics": "ts-node src/scripts/seed-metrics.ts",
     "seed:metrics:clear": "ts-node src/scripts/clear-metrics.ts",
     "seed:baseline": "ts-node src/scripts/seed-baseline.ts",
     "seed:baseline:clear": "ts-node src/scripts/clear-baseline.ts",
-    "seed:all": "npm run seed:incidencias && npm run seed:metrics && npm run seed:baseline"
+    "seed:all": "npm run seed:incidencias && npm run seed:metrics && npm run seed:baseline",
+    "migrate:run": "ts-node src/scripts/migrate-run.ts",
+    "migrate:clear": "ts-node src/scripts/migrate-clear.ts",
+    "migrate:all": "ts-node src/scripts/migrate-all.ts"
   },
   "dependencies": {
     "@faker-js/faker": "^9.9.0",

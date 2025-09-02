@@ -6,6 +6,7 @@ import { IncidenciasModule } from './api/incidencias/incidencias.module';
 
 import { MetricsModule } from './api/metrics/metrics.module';
 import { BaselineModule } from './api/baseline/baseline.module';
+import { MigrationOrchestratorModule } from './common/migration-orchestrator';
 
 
 @Module({
@@ -31,6 +32,9 @@ import { BaselineModule } from './api/baseline/baseline.module';
     MetricsModule,
 
     BaselineModule,
+
+    // Módulo orquestador que ejecutará las migraciones al inicializar
+    MigrationOrchestratorModule,
 
 
   ],
