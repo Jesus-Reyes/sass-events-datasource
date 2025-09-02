@@ -27,11 +27,11 @@ export class BaselineSeedService {
 
     console.log(`📊 Encontradas ${incidencias.length} incidencias para generar baseline específico`);
 
-    // Calcular estimación: 21 registros por incidencia (nuevo comportamiento)
-    const totalEstimado = incidencias.length * 21;
+    // Calcular estimación: 84 registros por incidencia (21 × 4 lotes de fechas)
+    const totalEstimado = incidencias.length * 84;
 
     console.log(`📊 Estimación: ${totalEstimado} registros baseline total`);
-    console.log(`📈 Fijo: 21 registros por incidencia (4 lotes de fechas)`);
+    console.log(`📈 Fijo: 84 registros por incidencia (21 registros × 4 lotes de fechas)`);
 
     let totalBaselinesGenerados = 0;
     
@@ -54,7 +54,7 @@ export class BaselineSeedService {
       const duration = Math.round((endTime - startTime) / 1000);
 
       console.log(`\n✅ Completado! ${totalBaselinesGenerados} registros baseline generados en ${duration} segundos`);
-      console.log(`📈 Promedio: ${Math.round(totalBaselinesGenerados / incidencias.length)} registros por incidencia (esperado: 21)`);
+      console.log(`📈 Promedio: ${Math.round(totalBaselinesGenerados / incidencias.length)} registros por incidencia (esperado: 84)`);
       console.log(`⚡ Velocidad promedio: ${Math.round(totalBaselinesGenerados / duration)} registros/segundo`);
 
       // Mostrar estadísticas
@@ -68,13 +68,13 @@ export class BaselineSeedService {
 
   /**
    * Genera baseline específico para una incidencia
-   * Nuevo comportamiento: Genera exactamente 21 registros en 4 lotes de fechas
-   * distribuidos en 2 fechas pasadas y 2 futuras respecto a la incidencia
+   * Nuevo comportamiento: Genera 84 registros total (21 registros × 4 lotes de fechas)
+   * distribuidos en 2 fechas pasadas y 2 futuras, siguiendo el horario específico de la incidencia
    */
   private async generateBaselineForIncidencia(incidencia: Incidencia): Promise<number> {
     console.log(`  📅 Período incidencia: ${incidencia.impactoInicio.toISOString()} a ${incidencia.impactoFin.toISOString()}`);
     console.log(`  🏦 Canal: ${incidencia.canalCfsId}, Sistema: ${incidencia.fuenteSistema}, BU: ${incidencia.buId}`);
-    console.log(`  📊 Generando 21 registros baseline en 4 lotes de fechas`);
+    console.log(`  📊 Generando 84 registros baseline (21 por cada uno de los 4 lotes de fechas)`);
 
     // Solo usar el canal, sistema y BU de esta incidencia específica
     const canales = [incidencia.canalCfsId];

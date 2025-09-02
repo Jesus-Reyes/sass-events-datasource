@@ -335,10 +335,10 @@ export class BaselineService {
 
   /**
    * Genera datos de baseline para una incidencia específica
-   * Genera exactamente 21 registros distribuidos en 4 lotes:
+   * Genera 21 registros por cada uno de los 4 lotes de fechas:
    * - 2 fechas hacia el pasado
    * - 2 fechas hacia el futuro
-   * - Basados en el período de tiempo específico de la incidencia
+   * - Distribuidos durante el horario específico de la incidencia
    */
   async generateBaselineDataForIncidencia(
     incidenciaId: string,
@@ -349,6 +349,10 @@ export class BaselineService {
     busIds: number[]
   ): Promise<BaselineMetric[]> {
     const allSavedBaselines: BaselineMetric[] = [];
+    
+    // Calcular la duración de la incidencia en minutos
+    const duracionMinutos = (fechaFin.getTime() - fechaInicio.getTime()) / (1000 * 60);
+    console.log(`⏱️  Duración de incidencia: ${duracionMinutos} minutos`);
     
     // Obtener la fecha base de la incidencia (fecha de inicio)
     const fechaBaseIncidencia = new Date(fechaInicio);
@@ -362,23 +366,36 @@ export class BaselineService {
       new Date(fechaBaseIncidencia.getTime() + 2 * 24 * 60 * 60 * 1000), // +2 días
     ];
 
-    // Calcular distribución de registros por lote (21 registros total)
-    const registrosPorLote = Math.floor(21 / 4); // 5 registros por lote
-    const registrosExtra = 21 % 4; // 1 registro extra para el primer lote
+    // 21 registros por cada lote de fecha
+    const registrosPorLote = 21;
+    const totalRegistrosEstimados = fechasLotes.length * registrosPorLote;
 
-    console.log(`📊 Generando 21 registros baseline distribuidos en 4 lotes para incidencia ${incidenciaId}`);
+    console.log(`📊 Generando ${registrosPorLote} registros por cada uno de los 4 lotes (Total: ${totalRegistrosEstimados}) para incidencia ${incidenciaId}`);
+    console.log(`🕒 Horario de incidencia: ${fechaInicio.toISOString()} a ${fechaFin.toISOString()}`);
     
     for (let loteIndex = 0; loteIndex < fechasLotes.length; loteIndex++) {
       const fechaLote = fechasLotes[loteIndex];
-      const registrosEnEsteLote = registrosPorLote + (loteIndex === 0 ? registrosExtra : 0);
       
-      console.log(`📅 Lote ${loteIndex + 1}: ${fechaLote.toISOString().split('T')[0]} - ${registrosEnEsteLote} registros`);
+      console.log(`📅 Lote ${loteIndex + 1}: ${fechaLote.toISOString().split('T')[0]} - ${registrosPorLote} registros`);
       
-      // Generar registros para este lote
-      for (let i = 0; i < registrosEnEsteLote; i++) {
-        // Distribuir las horas del día de manera equilibrada
-        const hora = Math.floor((24 / registrosEnEsteLote) * i);
-        const horaFormateada = `${hora.toString().padStart(2, '0')}:00:00`;
+      // Generar 21 registros para este lote distribuidos durante la duración de la incidencia
+      for (let i = 0; i < registrosPorLote; i++) {
+        // Calcular el momento específico dentro de la duración de la incidencia
+        // Asegurar que cada registro tenga un tiempo único distribuyendo uniformemente
+        const intervaloPorcentaje = i / Math.max(1, (registrosPorLote - 1)); // 0 a 1, evitar división por 0
+        const tiempoEnMinutos = Math.floor(duracionMinutos * intervaloPorcentaje);
+        
+        // Agregar segundos adicionales para evitar colisiones de tiempo
+        const segundosAdicionales = i * 2; // 2 segundos entre cada registro
+        
+        // Crear el timestamp específico para este registro
+        const timestampRegistro = new Date(fechaInicio.getTime() + (tiempoEnMinutos * 60 * 1000) + (segundosAdicionales * 1000));
+        
+        // Aplicar la fecha del lote pero mantener la hora de la incidencia
+        const fechaFinalRegistro = new Date(fechaLote);
+        fechaFinalRegistro.setHours(timestampRegistro.getHours(), timestampRegistro.getMinutes(), timestampRegistro.getSeconds());
+        
+        const horaFormateada = `${timestampRegistro.getHours().toString().padStart(2, '0')}:${timestampRegistro.getMinutes().toString().padStart(2, '0')}:${timestampRegistro.getSeconds().toString().padStart(2, '0')}`;
         
         // Usar el primer canal, sistema y BU disponible
         const canalId = canales[0];
@@ -425,6 +442,10 @@ export class BaselineService {
     Object.entries(distribucion).forEach(([fecha, cantidad]) => {
       console.log(`   ${fecha}: ${cantidad} registros`);
     });
+
+    // Mostrar rango horario de los registros generados
+    const horas = savedBaselines.map(b => b.hora).sort();
+    console.log(`🕒 Rango horario generado: ${horas[0]} a ${horas[horas.length - 1]}`);
 
     return savedBaselines;
   }
